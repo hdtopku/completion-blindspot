@@ -14,12 +14,12 @@ This controlled synthetic study isolates **peak occlusion** and **statistic blin
 
 - **Geometry:** the largest FZK-Haus wall, sampled at 2,500 points/m² (25.2 m², about 63,000 points).
 - **Defect and occlusion:** a Gaussian bulge is added to the wall; circular masks of `0–3σ` are centred on its peak.
-- **Completion and metrics:** masked points are replaced by the design plane. The completed cloud is compared with both the design and the known true surface using `max`, `p99` and `p95`, with a 15 mm tolerance.
+- **Completion and metrics:** masked points are replaced by the design plane. The completed cloud is compared with both the design and the known true surface using `max`, `p99` and `p95`. **Defect area is the share of evaluated points exceeding 15 mm**, the upper bound of LOA30 in Hu et al. (2026, Table 5).
 - **Control:** 48 random-rectangle trials test whether the centred-mask result depends only on an unlikely mask location.
 
 ## Key results
 
-**Occlusion erases the peak, whatever the defect size.** Reported maximum deviation from the design model, for a 100 mm bulge:
+**Occlusion erases the peak, whatever the defect size, provided the mask scales with it.** Reported maximum deviation from the design model, for a 100 mm bulge:
 
 | Defect area (σ) | No occlusion | 1σ | 2σ | 3σ |
 |---|---:|---:|---:|---:|
@@ -37,7 +37,7 @@ Completion flattens the masked area, so the reported maximum is just the bulge h
 | 50 mm | 0.03% at σ = 27 mm | 1.40% at σ = 216 mm | 5.36% at σ = 432 mm |
 | 100 mm | 0.04% at σ = 27 mm | 1.23% at σ = 162 mm | 6.30% at σ = 378 mm |
 
-σ is swept from 27 mm to 1080 mm, where it is the only variable; amplitude `A` is a separate parameter. `p95` cannot cross the tolerance unless more than 5% of points do — a property of the quantile, not of the data.
+σ is swept from 27 mm to 1080 mm, where it is the only variable; amplitude `A` is a separate parameter. Because defect area is defined as the share of points above tolerance, `p95` cannot cross that tolerance unless more than 5% of points do — a bound set by the quantile itself, not by this dataset. The observed 5.4–6.3% follows from that bound together with discrete sampling.
 
 **Mask position decides whether the check fires at all.** Holding the defect at 100 mm and σ = 162 mm, 48 random rectangular masks never covered the peak at 2–10% coverage, so `max` fired every time; at 20% coverage the peak was covered in 6 of 12 trials and `max` detection fell to 58%. `p95` missed the defect in all 48 trials.
 
@@ -49,7 +49,7 @@ Completion flattens the masked area, so the reported maximum is just the bulge h
 
 ![Experiment B](results/detectability.png)
 
-**Experiment B — statistic visibility.** Left: no occlusion. Right: the defect peak is hidden by a `2σ` mask and filled from design. The red line is the 15 mm tolerance; the grey region marks the `p95` blind zone below 5% of element area.
+**Experiment B — statistic visibility.** Left: no occlusion. Right: the defect peak is hidden by a `2σ` mask and filled from design. The red line is the 15 mm tolerance; the grey region marks the `p95` blind zone, where fewer than 5% of evaluated points exceed tolerance.
 
 ## Interpretation and next step
 
