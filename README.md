@@ -1,16 +1,16 @@
 # Completion-Induced Blind Spots in Scan-vs-BIM
 
-**Question:** When missing scan regions are filled with as-designed geometry, can standard accuracy statistics still reveal a local defect?
+**Question:** When missing scan regions are filled with as-designed geometry, can distance-based accuracy summaries still reveal a local defect?
 
 [GitHub repository](https://github.com/hdtopku/completion-blindspot)
 
-This preliminary study separates two mechanisms: **occlusion of the defect peak** and **the blind zone of summary statistics**. It is a controlled synthetic experiment, not a claim of field accuracy.
+This controlled synthetic study isolates **peak occlusion** and **statistic blind zones** in model-prior-assisted completion. It neither reimplements Hu et al.'s full pipeline nor estimates field accuracy.
 
 **Headline result:** a 100 mm bulge hidden by a `2σ` circular mask is reported as only **13.3–13.5 mm** from the design after completion—below the **15 mm LOA30 tolerance**—although the true peak remains 100 mm.
 
 ## Experimental design
 
-`IFC wall → synthetic defect → occlusion → design-prior completion → design vs true-surface evaluation`
+`IFC wall → synthetic defect → occlusion → model-prior-assisted completion → design vs true-surface evaluation`
 
 - **Geometry:** the largest FZK-Haus wall, sampled at 2,500 points/m² (25.2 m², about 63,000 points).
 - **Defect and occlusion:** a Gaussian bulge is added to the wall; circular masks of `0–3σ` are centred on its peak.
@@ -39,7 +39,9 @@ For a Gaussian profile, the height remaining at mask radius `R` is `h(R) = A exp
 
 ## Interpretation and next step
 
-Completion results should distinguish **directly observed**, **design-filled**, and **unverified** regions. The next research step is to attach observation coverage and detectability limits to element-level quality reports, rather than treating a design-referenced LOA label as evidence that no change is present.
+Hu et al. evaluate against as-built ground truth and already recognise that completion becomes unreliable under significant deformation. This experiment complements that limitation by quantifying how design-referenced summaries can leave occluded defects unverified.
+
+A complementary reporting layer could record **observed / model-filled / unverified** regions and detectability limits alongside GUID and capture time in IFC.
 
 ## Reproduce
 
@@ -55,4 +57,4 @@ Both scripts are deterministic. Set `FZK_IFC=/path/to/AC20-FZK-Haus.ifc` if the 
 
 - One IFC wall, Gaussian defects and simplified design-plane completion; no scanner noise, clutter, registration or non-rigid deformation. The experiment isolates a mechanism and does not estimate real-world failure rates.
 - IFC data: FZK-Haus sample distributed with IfcOpenShell (KIT). The experimental design, implementation and analysis were developed for this repository.
-- Research context: Hu et al. (2026), *Final manuscript — Risk-26-1033*; Hu & Brilakis (2024), *Automation in Construction*, 158, 105219.
+- Research context: Hu et al. (2026), [*Geometric Fidelity Uncertainty in Cognitive Digital Twins: Automated Point Cloud Completion, Tessellation, and IFC Recording for Maintenance*](https://doi.org/10.1115/1.4072155); Hu & Brilakis (2024), [*Automation in Construction*, 158, 105219](https://doi.org/10.1016/j.autcon.2023.105219).
