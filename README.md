@@ -19,13 +19,27 @@ This controlled synthetic study isolates **peak occlusion** and **statistic blin
 
 ## Key results
 
-| Test | Result | Interpretation |
-|---|---|---|
-| Occlusion sweep, 100 mm bulge | Reported `max`: **100.0 mm** without occlusion → 60.4 mm at `1σ` → **13.5 mm at `2σ`** → 1.1 mm at `3σ` | At `2σ`, the design-referenced check passes although the true defect is 100 mm. |
-| Statistic sweep, no occlusion | Defect area needed to exceed 15 mm: `max` **0.01–0.04%**, `p99` **1.23–1.40%**, `p95` **5.36–6.30%** | `p95` cannot detect a defect unless more than 5% of evaluated points exceed the tolerance. |
-| Random-mask control | `max` detection: **100%** at 2–10% coverage and **58%** at 20%; `p95` detection: **0/48** | Mask position affects `max`; the `p95` blind zone persists across all trials. |
+**Occlusion erases the peak, whatever the defect size.** Reported maximum deviation from the design model, for a 100 mm bulge:
 
-For a Gaussian profile, the height remaining at mask radius `R` is `h(R) = A exp(−R²/2σ²)`. Thus `R = 2σ` leaves `100 exp(−2) = 13.5 mm`, explaining the observed collapse.
+| Defect area (σ) | No occlusion | 1σ | 2σ | 3σ |
+|---|---:|---:|---:|---:|
+| 0.30% (81 mm) | 100.0 mm (LOA10, fail) | 59.7 mm (LOA10, fail) | **13.3 mm (LOA30, pass)** | 1.1 mm (LOA40, pass) |
+| 1.23% (162 mm) | 100.0 mm (LOA10, fail) | 60.4 mm (LOA10, fail) | **13.5 mm (LOA30, pass)** | 1.1 mm (LOA40, pass) |
+| 3.42% (270 mm) | 100.0 mm (LOA10, fail) | 60.6 mm (LOA10, fail) | **13.5 mm (LOA30, pass)** | 1.1 mm (LOA40, pass) |
+
+Completion flattens the masked area, so the reported maximum is just the bulge height at the mask rim, `h(R) = A exp(−R²/2σ²)`. This drops below 15 mm once `R = σ√(2 ln(A/TOL))` — `1.95σ` for `A = 100 mm`, so a 2σ mask is enough to turn a 100 mm defect into a pass. Because `h(R)` depends on `R/σ` and `A` but not on defect area, the three rows collapse identically.
+
+**Statistics have different reach.** With no occlusion at all, the defect area at which each statistic first exceeds 15 mm, and the σ at which that happens:
+
+| Amplitude | max | p99 | p95 |
+|---|---:|---:|---:|
+| 25 mm | 0.01% at σ = 27 mm | 1.32% at σ = 324 mm | 5.51% at σ = 675 mm |
+| 50 mm | 0.03% at σ = 27 mm | 1.40% at σ = 216 mm | 5.36% at σ = 432 mm |
+| 100 mm | 0.04% at σ = 27 mm | 1.23% at σ = 162 mm | 6.30% at σ = 378 mm |
+
+σ is swept from 27 mm to 1080 mm, where it is the only variable; amplitude `A` is a separate parameter. `p95` cannot cross the tolerance unless more than 5% of points do — a property of the quantile, not of the data.
+
+**Mask position decides whether the check fires at all.** Holding the defect at 100 mm and σ = 162 mm, 48 random rectangular masks never covered the peak at 2–10% coverage, so `max` fired every time; at 20% coverage the peak was covered in 6 of 12 trials and `max` detection fell to 58%. `p95` missed the defect in all 48 trials.
 
 ## Figures
 
@@ -46,15 +60,16 @@ A complementary reporting layer could record **observed / model-filled / unverif
 ## Reproduce
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python blindspot.py       # Experiment A: CSV + four-panel figure
 python detectability.py   # Experiment B: sweeps + random-mask control
 ```
 
-Both scripts are deterministic. Set `FZK_IFC=/path/to/AC20-FZK-Haus.ifc` if the model is stored elsewhere. Generated tables and figures are in `results/`.
+Both scripts are deterministic and run in a few seconds. Set `FZK_IFC=/path/to/AC20-FZK-Haus.ifc` if the model is stored elsewhere. Generated tables and figures are in `results/`.
 
 ## Limitations and credits
 
 - One IFC wall, Gaussian defects and simplified design-plane completion; no scanner noise, clutter, registration or non-rigid deformation. The experiment isolates a mechanism and does not estimate real-world failure rates.
 - IFC data: FZK-Haus sample distributed with IfcOpenShell (KIT). The experimental design, implementation and analysis were developed for this repository.
-- Research context: Hu et al. (2026), [*Geometric Fidelity Uncertainty in Cognitive Digital Twins: Automated Point Cloud Completion, Tessellation, and IFC Recording for Maintenance*](https://doi.org/10.1115/1.4072155); Hu & Brilakis (2024), [*Automation in Construction*, 158, 105219](https://doi.org/10.1016/j.autcon.2023.105219).
+- Research context: Hu et al. (2026), [*Geometric Fidelity Uncertainty in Cognitive Digital Twins*](https://doi.org/10.1115/1.4072155); Hu & Brilakis (2024), [*Automation in Construction*, 158, 105219](https://doi.org/10.1016/j.autcon.2023.105219).
